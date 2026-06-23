@@ -1,0 +1,6 @@
+(* Source files for the sml-maze library, in dependency order. *)
+
+$(SML_LIB)/basis/basis.mlb
+
+maze.sig
+maze.sml
