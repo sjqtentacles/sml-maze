@@ -27,16 +27,18 @@ struct
 
   (* Simple LCG RNG state ref: returns next int in [0, 2^31) *)
   fun makeLcg seed =
-    (* Xorshift32 — much better distribution than LCG for small mod *)
-    let val state = ref (if seed = 0 then 0w2463534242
-                         else Word.fromInt (seed mod 0x7FFFFFFF + 1))
+    (* Xorshift32 — much better distribution than LCG for small mod.
+       Word32 explicitly: the default Word is 32-bit under MLton but 63-bit
+       under Poly/ML, which would give different sequences per compiler. *)
+    let val state = ref (if seed = 0 then 0w2463534242 : Word32.word
+                         else Word32.fromInt (seed mod 0x7FFFFFFF + 1))
         fun next () =
           let val s = !state
-              val s = Word.xorb (s, Word.<< (s, 0w13))
-              val s = Word.xorb (s, Word.>> (s, 0w17))
-              val s = Word.xorb (s, Word.<< (s, 0w5))
+              val s = Word32.xorb (s, Word32.<< (s, 0w13))
+              val s = Word32.xorb (s, Word32.>> (s, 0w17))
+              val s = Word32.xorb (s, Word32.<< (s, 0w5))
               val () = state := s
-          in Word.toInt (Word.andb (s, 0w2147483647)) end
+          in Word32.toInt (Word32.andb (s, 0w2147483647)) end
     in next end
 
   (* Fisher-Yates shuffle *)
