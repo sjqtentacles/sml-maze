@@ -7,6 +7,9 @@ sig
      row in [0,rows) and col in [0,cols) are valid. *)
   type maze
 
+  (* Raised by every generator when rows < 1 or cols < 1. *)
+  exception Dimensions
+
   (* --- Generation --- *)
   (* Recursive backtracker (DFS), seeded *)
   val generateDFS    : int -> int -> int -> maze   (* rows cols seed *)
@@ -20,7 +23,8 @@ sig
   (* --- Accessors --- *)
   val rows  : maze -> int
   val cols  : maze -> int
-  (* Is there a passage (no wall) from cell to its eastern/southern neighbour? *)
+  (* Is there a passage (no wall) from cell to its eastern/southern neighbour?
+     Raises Subscript if the cell is off the grid. *)
   val openEast  : maze -> int -> int -> bool
   val openSouth : maze -> int -> int -> bool
 
@@ -33,7 +37,8 @@ sig
   (* --- Invariants --- *)
   (* A perfect maze is a spanning tree: exactly rows*cols-1 edges *)
   val edgeCount : maze -> int
-  (* Is (r1,c1)-(r2,c2) passable? (must be adjacent) *)
+  (* Is (r1,c1)-(r2,c2) passable? False unless the cells are
+     adjacent and both on the grid. *)
   val connected : maze -> int -> int -> int -> int -> bool
 
   (* --- Display --- *)

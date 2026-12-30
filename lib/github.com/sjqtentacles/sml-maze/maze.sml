@@ -11,6 +11,8 @@
 structure Maze :> MAZE =
 struct
 
+  exception Dimensions
+
   type maze =
     { rows  : int
     , cols  : int
@@ -22,8 +24,13 @@ struct
   fun cols (m : maze) = #cols m
 
   fun idx m r c = r * #cols m + c
-  fun openEast  (m : maze) r c = Array.sub (#openE m, idx m r c)
-  fun openSouth (m : maze) r c = Array.sub (#openS m, idx m r c)
+  fun inBounds (m : maze) r c =
+    r >= 0 andalso r < #rows m andalso c >= 0 andalso c < #cols m
+  (* the flat index of an off-grid cell can be that of another, valid cell *)
+  fun lookup m arr r c =
+    if inBounds m r c then Array.sub (arr, idx m r c) else raise Subscript
+  fun openEast  (m : maze) r c = lookup m (#openE m) r c
+  fun openSouth (m : maze) r c = lookup m (#openS m) r c
 
   (* Simple LCG RNG state ref: returns next int in [0, 2^31) *)
   fun makeLcg seed =
@@ -49,10 +56,11 @@ struct
               val tmp = Array.sub (arr, i)
               val () = Array.update (arr, i, Array.sub (arr, j))
               val () = Array.update (arr, j, tmp)
-          in () end) (List.tabulate (n - 1, fn i => i))
+          in () end) (List.tabulate (Int.max (n - 1, 0), fn i => i))
     in arr end
 
   fun emptyMaze r c =
+    if r < 1 orelse c < 1 then raise Dimensions else
     { rows = r, cols = c
     , openE = Array.array (r * c, false)
     , openS = Array.array (r * c, false)
@@ -228,7 +236,8 @@ struct
 
   (* ---- Connected ---- *)
   fun connected (m : maze) r1 c1 r2 c2 =
-    if r1 = r2 then
+    if not (inBounds m r1 c1 andalso inBounds m r2 c2) then false
+    else if r1 = r2 then
       if c1 + 1 = c2 then openEast m r1 c1
       else if c2 + 1 = c1 then openEast m r2 c2
       else false

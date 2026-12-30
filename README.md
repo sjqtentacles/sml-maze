@@ -26,6 +26,7 @@ Edges: 24
 ## API
 
 ```sml
+exception Dimensions  (* raised by the generators if rows < 1 or cols < 1 *)
 val generateDFS    : int -> int -> int -> maze   (* rows cols seed *)
 val generatePrim   : int -> int -> int -> maze
 val generateKruskal : int -> int -> int -> maze
@@ -48,7 +49,7 @@ make test && make test-poly && make example
 
 ## Tests
 
-**14 deterministic checks**: DFS spanning-tree invariant (edges=rows*cols-1), BFS path from (0,0) to (rows-1,cols-1) is valid and connected, Prim/Kruskal/Wilson edge counts, DFS solve, toAscii non-empty.
+**48 deterministic checks**: DFS spanning-tree invariant (edges=rows*cols-1), BFS path from (0,0) to (rows-1,cols-1) is valid and connected, Prim/Kruskal/Wilson edge counts, DFS solve, toAscii non-empty, 1x1 and invalid dimensions for all four generators, off-grid cells.
 
 ## License
 
